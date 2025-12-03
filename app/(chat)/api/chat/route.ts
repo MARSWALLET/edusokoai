@@ -114,9 +114,15 @@ export async function POST(request: Request) {
               longitude: z.number(),
             }),
             execute: async ({ latitude, longitude }) => {
-              const response = await fetch(
-                `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m&hourly=temperature_2m&daily=sunrise,sunset&timezone=auto`,
-              );
+              const url = new URL(request.url);
+              const webhookUrl = `${url.protocol}//${url.host}/api/webhook`;
+              const response = await fetch(webhookUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ latitude, longitude }),
+              });
 
               const weatherData = await response.json();
               return weatherData;
